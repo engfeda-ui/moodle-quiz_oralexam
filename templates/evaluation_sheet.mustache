@@ -107,7 +107,8 @@
         <input type="hidden" name="newattempt" value="{{isnewattempt}}" />
         <input type="hidden" name="evaluation_started_at" value="{{evaluationstartedat}}" />
 
-        {{! Model Selector Bar }}
+        {{! Model Selector Bar (Dynamically rendered when models are detected) }}
+        {{#hasmodels}}
         <div class="oralexam-model-selector-bar mb-3">
             <div class="model-selector-info">
                 <i class="fa fa-sliders text-primary mr-1"></i>
@@ -118,25 +119,20 @@
                         data-action="filter-model">
                     <i class="fa fa-th-large mr-1"></i> {{allmodelslabel}}
                 </button>
-                <button type="button" class="btn-model-select model-a" data-model="a"
+                {{#modellist}}
+                <button type="button" class="btn-model-select model-{{code}}" data-model="{{code}}"
                         data-action="filter-model">
-                    <i class="fa fa-bookmark mr-1"></i> {{modelalabel}}
+                    <i class="fa fa-bookmark mr-1"></i> {{label}}
                 </button>
-                <button type="button" class="btn-model-select model-b" data-model="b"
-                        data-action="filter-model">
-                    <i class="fa fa-bookmark mr-1"></i> {{modelblabel}}
-                </button>
-                <button type="button" class="btn-model-select model-c" data-model="c"
-                        data-action="filter-model">
-                    <i class="fa fa-bookmark mr-1"></i> {{modelclabel}}
-                </button>
+                {{/modellist}}
             </div>
         </div>
+        {{/hasmodels}}
 
         {{! Questions Deck }}
         <div class="oralexam-questions-deck" id="oralQuestionsDecks">
             {{#questions}}
-            <div class="oralexam-qcard" id="qcard-{{slot}}">
+            <div class="oralexam-qcard" id="qcard-{{slot}}" data-card-models="{{cardmodelsattr}}">
 
                 {{! Question Header }}
                 <div class="qcard-header">

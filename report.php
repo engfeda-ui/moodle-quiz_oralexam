@@ -418,13 +418,21 @@ class quiz_oralexam_report extends quiz_default_report {
         $newatturl = clone $baseurl;
         $newatturl->params(['student' => $u->id, 'newattempt' => 1]);
 
-        // Build questions data.
+        // Build questions data and discover all exam models dynamically.
         $questionsdata = [];
+        $allexammodels = [];
+
         foreach ($questions as $q) {
             $slot        = $q->slot;
             $maxmark     = $q->maxmark;
             $currentmark = ($q->currentmark !== null) ? round($q->currentmark, 2) : '';
             $halfmark    = round($maxmark / 2, 2);
+
+            // Extract models assigned to this specific question.
+            $qmodels = self::extract_question_models($q->questiontext);
+            foreach ($qmodels as $qm) {
+                $allexammodels[$qm] = true;
+            }
 
             // Build competency badges.
             $comps = [];
@@ -441,27 +449,42 @@ class quiz_oralexam_report extends quiz_default_report {
             }
 
             $questionsdata[] = [
-                'slot'             => $slot,
-                'questionnolabel'  => get_string('questionno', 'quiz_oralexam', $q->slotindex),
-                'maxmark'          => $maxmark,
-                'maxmarklabel'     => get_string('maxmark', 'quiz_oralexam', $maxmark),
-                'currentmark'      => $currentmark,
-                'halfmark'         => $halfmark,
-                'questiontext'     => $q->questiontext,
-                'competencies'     => $comps,
+                'slot'              => $slot,
+                'questionnolabel'   => get_string('questionno', 'quiz_oralexam', $q->slotindex),
+                'maxmark'           => $maxmark,
+                'maxmarklabel'      => get_string('maxmark', 'quiz_oralexam', $maxmark),
+                'currentmark'       => $currentmark,
+                'halfmark'          => $halfmark,
+                'questiontext'      => $q->questiontext,
+                'cardmodelsattr'    => implode(',', $qmodels),
+                'competencies'      => $comps,
                 'nocompetencylabel' => get_string('nocompetency', 'quiz_oralexam'),
-                'hasaudio'         => (!empty($q->hasaudio) && !empty($q->audiourl)),
-                'audiourl'         => $q->audiourl ?? '',
-                'currentfeedback'  => \quiz_oralexam\evaluator::clean_manual_comment(
+                'hasaudio'          => (!empty($q->hasaudio) && !empty($q->audiourl)),
+                'audiourl'          => $q->audiourl ?? '',
+                'currentfeedback'   => \quiz_oralexam\evaluator::clean_manual_comment(
                     $q->currentfeedback ?? ''
                 ),
-                'recordaudiolabel' => get_string('recordaudio', 'quiz_oralexam'),
+                'recordaudiolabel'  => get_string('recordaudio', 'quiz_oralexam'),
                 'discardaudiolabel' => get_string('discardaudio', 'quiz_oralexam'),
-                'quickscorelabel'  => get_string('quickscore', 'quiz_oralexam'),
-                'zerostr'          => get_string('zero', 'quiz_oralexam'),
-                'halfstr'          => get_string('half', 'quiz_oralexam'),
-                'fullstr'          => get_string('full', 'quiz_oralexam'),
-                'examinernotes'    => get_string('examinernotes', 'quiz_oralexam'),
+                'quickscorelabel'   => get_string('quickscore', 'quiz_oralexam'),
+                'zerostr'           => get_string('zero', 'quiz_oralexam'),
+                'halfstr'           => get_string('half', 'quiz_oralexam'),
+                'fullstr'           => get_string('full', 'quiz_oralexam'),
+                'examinernotes'     => get_string('examinernotes', 'quiz_oralexam'),
+            ];
+        }
+
+        // Sort detected models naturally (e.g. A, B, C, D, E...).
+        $uniquemodelkeys = array_keys($allexammodels);
+        sort($uniquemodelkeys, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $modellist = [];
+        foreach ($uniquemodelkeys as $mcode) {
+            $upper = strtoupper($mcode);
+            $modellist[] = [
+                'code'   => strtolower($mcode),
+                'letter' => $upper,
+                'label'  => get_string('modelx', 'quiz_oralexam', $upper),
             ];
         }
 
@@ -491,6 +514,8 @@ class quiz_oralexam_report extends quiz_default_report {
             'targetattemptid'          => $targetattemptid,
             'isnewattempt'             => $isnewattempt,
             'evaluationstartedat'      => time(),
+            'hasmodels'                => !empty($modellist),
+            'modellist'                => $modellist,
             'selectmodellabel'         => get_string('selectmodel', 'quiz_oralexam'),
             'allmodelslabel'           => get_string('allmodels', 'quiz_oralexam'),
             'modelalabel'              => get_string('modela', 'quiz_oralexam'),
@@ -513,6 +538,48 @@ class quiz_oralexam_report extends quiz_default_report {
             'questionsremainingmsg'    => get_string('questionsremaining', 'quiz_oralexam', '{{count}}'),
             'draftrestoredmsg'         => get_string('draftrestored', 'quiz_oralexam'),
         ]);
+    }
+
+    /**
+     * Extract detected model codes (e.g. 'a', 'b', 'c', 'd') from question text or HTML markup.
+     *
+     * @param string $text Question text or html snippet.
+     * @return array List of unique lowercase model identifiers.
+     */
+    protected static function extract_question_models(string $text): array {
+        $models = [];
+        // 1. Matches oral-model-x class
+        if (preg_match_all('/oral-model-([a-z0-9]+)/i', $text, $m1)) {
+            foreach ($m1[1] as $val) {
+                $models[] = strtolower($val);
+            }
+        }
+        // 2. Matches data-model="x"
+        if (preg_match_all('/data-model=["\']([a-z0-9]+)["\']/i', $text, $m2)) {
+            foreach ($m2[1] as $val) {
+                $models[] = strtolower($val);
+            }
+        }
+        // 3. Matches :Model (X) or Model (X) or نموذج (X) or Model X: or Model X -
+        if (preg_match_all('/(?::\s*|\b)(?:Model|النموذج|نموذج)\s*[\(:—\-]\s*([a-z0-9]+)\b/iu', $text, $m3)) {
+            foreach ($m3[1] as $val) {
+                $models[] = strtolower($val);
+            }
+        }
+        // 4. Matches Model X without parens, e.g. "Model D:" or "Model A -"
+        if (preg_match_all('/\b(?:Model|النموذج|نموذج)\s+([A-Za-z0-9])\b/iu', $text, $m4)) {
+            foreach ($m4[1] as $val) {
+                $models[] = strtolower($val);
+            }
+        }
+        $clean = [];
+        foreach ($models as $m) {
+            $m = trim($m);
+            if ($m !== '' && strlen($m) <= 3) {
+                $clean[] = $m;
+            }
+        }
+        return array_values(array_unique($clean));
     }
 
     /**

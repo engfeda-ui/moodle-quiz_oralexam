@@ -461,7 +461,10 @@
 .oral-model,
 .oral-model-a,
 .oral-model-b,
-.oral-model-c {
+.oral-model-c,
+.oral-model-d,
+.oral-model-e,
+.oral-model-f {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
@@ -895,6 +898,28 @@
     color: #ffffff;
     box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
 }
+
+.btn-model-select.model-d.active {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+}
+
+.btn-model-select.model-e.active {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.35);
+}
+
+.btn-model-select.model-f.active {
+    background: #e11d48;
+    border-color: #e11d48;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+}
+
 
 /* Dynamic Model Filtering in Questions Deck */
 .oralexam-questions-deck.filter-model-a .oral-model:not(.oral-model-a):not(.oral-model-A):not([data-model="a"]):not([data-model="A"]) {

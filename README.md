@@ -5,7 +5,7 @@
 [![PHP Version](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3-blue.svg?style=flat-square)](https://php.net)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB-purple.svg?style=flat-square)](https://docs.moodle.org)
 [![License](https://img.shields.io/badge/License-GPL%20v3-green.svg?style=flat-square)](http://www.gnu.org/copyleft/gpl.html)
-[![Version](https://img.shields.io/badge/Version-v1.5.8-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
+[![Version](https://img.shields.io/badge/Version-v1.6.0-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
 
 A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Practical Examinations (OSCE, Oral Defenses, and Technical Workshop assessments)**. It allows examiners and instructors to directly assess and grade students question-by-question live on behalf of the student without requiring student self-submission, while linking each question directly to its competency from `qbank_comp_ext`.
 
@@ -15,7 +15,7 @@ A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Pr
 
 - **🎯 Examiner Live Scoring Station:** Evaluate candidates in real-time question-by-question during oral exams, lab demonstrations, or OSCE assessments.
 - **🏷️ Prominent Header Competency Badges:** Live competency pill integrated directly into each question card header with dedicated color themes, icons, and localized Arabic/English competency names (Operation, Troubleshooting, Testing & Inspection, Safety).
-- **🎛️ Instant Multi-Model Switcher (A / B / C / All):** Instant visual filtering for multi-variant oral exams. Examiners can filter question cards down to a single candidate's assigned model with zero screen clutter, while automatically documenting the tested model.
+- **🎛️ Dynamic Multi-Model Auto-Discovery & Filtering:** Automatically discovers exam models (Model A, B, C, D, E, etc.) directly from question bank tags or markup without manual configuration. Exams with 3 models show 3 buttons; exams with 4 or 5 models dynamically show 4 or 5 buttons; exams without models cleanly hide the filter bar completely.
 - **🎙️ Live In-Browser Voice Recording:** Record student verbal responses live question-by-question using lightweight, crystal-clear Opus audio compression with instant preview and Moodle File API secure storage.
 - **🔄 Multi-Attempt Navigation & Retakes:** Seamless attempt switcher tabs to browse and review past attempts, hear their audio answers, or start a dedicated new attempt (Retake).
 - **⚡ One-Click Quick Scores:** Instant scoring buttons for `0% (Zero)`, `50% (Half)`, and `100% (Full)` alongside fine-tuned decimal inputs for maximum grading efficiency.
@@ -81,6 +81,15 @@ A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Pr
 ---
 
 ## 📋 Changelog
+
+### v1.6.0 (2026102900) - 2026-10-29
+- **Dynamic Exam Models Auto-Discovery & Universal Filtering Engine:**
+  - **Server-Side Auto-Detection (
+eport.php)**: Implemented extract_question_models() to automatically discover and sort model variants (Model A, B, C, D, E, etc.) across question cards from HTML classes (oral-model-*), data attributes (data-model), or textual designations (Model (X), :Model (X), نموذج (X)).
+  - **Dynamic Template Rendering (evaluation_sheet.mustache)**: Converted static hardcoded buttons into dynamic mustache loops ({{#hasmodels}} ... {{#modellist}}). The model filter bar only displays when models actually exist in the exam, perfectly sizing to the exact number of models (e.g. 3 models for standard exams, 4 models for PSP-D, 5 models for PSP-T), and automatically hides on non-model exams.
+  - **Dynamic Card Tagging**: Added data-card-models attributes to question cards for instant zero-latency client-side filtering.
+  - **Universal JavaScript Filter Engine (evaluator.js & evaluator.min.js)**: Updated ilterOralModel() to support any model code dynamically without hardcoding. Seamlessly filters both embedded sub-model blocks and dedicated per-model question cards, while properly synchronizing candidate general feedback note tags ([Model D], etc.).
+  - **Enhanced Color Palette (styles.css)**: Added dedicated theme colors for Model D (purple), Model E (teal), Model F (rose) alongside RTL support for extended model variants.
 
 ### v1.5.8 (2026100900) — 2026-10-09
 - **Security & Privacy Hardening (Audit Fixes):**
