@@ -31,5 +31,17 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026121700, 'quiz', 'oralexam');
     }
+    if ($oldversion < 2026121701) {
+        $table = new xmldb_table('quiz_oralexam_pulsealert');
+        if (!$dbman->table_exists($table)) {
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+            $table->add_field('attemptid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+            $table->add_field('lastsent', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_index('attemptid', XMLDB_INDEX_UNIQUE, ['attemptid']);
+            $dbman->create_table($table);
+        }
+        upgrade_plugin_savepoint(true, 2026121701, 'quiz', 'oralexam');
+    }
     return true;
 }

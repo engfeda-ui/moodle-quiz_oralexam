@@ -24,4 +24,7 @@ if ($row) {
         'userid' => $USER->id, 'quizid' => $attempt->quiz, 'attemptid' => $attemptid,
         'sessionhash' => $hash, 'ip' => $ip, 'firstseen' => $now, 'lastseen' => $now, 'pulses' => 1]);
 }
+// Optional Edafi forwarding: alert only, never blocks or ejects the student,
+// and a delivery failure must never fail the heartbeat itself.
+\quiz_oralexam\edafi::maybe_send_alert($attemptid, $now);
 echo json_encode(['ok' => true]);

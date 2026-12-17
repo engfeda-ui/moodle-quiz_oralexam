@@ -62,6 +62,21 @@ class provider implements
             'firstseen' => 'privacy:metadata:pulse',
             'lastseen' => 'privacy:metadata:pulse',
         ], 'privacy:metadata:pulse');
+        $collection->add_database_table('quiz_oralexam_pulsealert', [
+            'attemptid' => 'privacy:metadata:pulsealert',
+            'lastsent' => 'privacy:metadata:pulsealert',
+        ], 'privacy:metadata:pulsealert');
+        // Declared optional forwarding: only when a site admin configures the
+        // Edafi URL and token in the plugin settings (empty by default).
+        $collection->add_external_location_link('edafi', [
+            'student' => 'privacy:metadata:edafi',
+            'email' => 'privacy:metadata:edafi',
+            'quiz' => 'privacy:metadata:edafi',
+            'attemptid' => 'privacy:metadata:edafi',
+            'sessions' => 'privacy:metadata:edafi',
+            'ips' => 'privacy:metadata:edafi',
+            'time' => 'privacy:metadata:edafi',
+        ], 'privacy:metadata:edafi');
         $collection->link_subsystem('core_files', 'privacy:metadata:core_files');
         return $collection;
     }

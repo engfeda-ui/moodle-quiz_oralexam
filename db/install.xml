@@ -28,5 +28,14 @@
    <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
    <INDEXES><INDEX NAME="quizid" UNIQUE="true" FIELDS="quizid"/></INDEXES>
   </TABLE>
+  <TABLE NAME="quiz_oralexam_pulsealert" COMMENT="Last Edafi concurrent-session alert sent per attempt (throttle)">
+   <FIELDS>
+    <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+    <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="lastsent" TYPE="int" LENGTH="10" NOTNULL="true"/>
+   </FIELDS>
+   <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+   <INDEXES><INDEX NAME="attemptid" UNIQUE="true" FIELDS="attemptid"/></INDEXES>
+  </TABLE>
  </TABLES>
 </XMLDB>
