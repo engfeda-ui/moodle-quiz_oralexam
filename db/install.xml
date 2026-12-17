@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMLDB PATH="mod/quiz/report/oralexam/db" VERSION="20261217" COMMENT="Oral exam evaluator with concurrent-session pulse alerts">
+ <TABLES>
+  <TABLE NAME="quiz_oralexam_pulse" COMMENT="Exam attempt heartbeat sessions">
+   <FIELDS>
+    <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+    <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="quizid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="sessionhash" TYPE="char" LENGTH="64" NOTNULL="true"/>
+    <FIELD NAME="ip" TYPE="char" LENGTH="45" NOTNULL="true"/>
+    <FIELD NAME="firstseen" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="lastseen" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="pulses" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1"/>
+   </FIELDS>
+   <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+   <INDEXES>
+    <INDEX NAME="attempt_session" UNIQUE="true" FIELDS="attemptid, sessionhash"/>
+    <INDEX NAME="quiz_lastseen" UNIQUE="false" FIELDS="quizid, lastseen"/>
+   </INDEXES>
+  </TABLE>
+  <TABLE NAME="quiz_oralexam_pulsequiz" COMMENT="Per-quiz concurrent-session alert switch">
+   <FIELDS>
+    <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+    <FIELD NAME="quizid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+    <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1"/>
+   </FIELDS>
+   <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+   <INDEXES><INDEX NAME="quizid" UNIQUE="true" FIELDS="quizid"/></INDEXES>
+  </TABLE>
+ </TABLES>
+</XMLDB>

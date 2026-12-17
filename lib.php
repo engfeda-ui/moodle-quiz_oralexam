@@ -93,3 +93,41 @@ function quiz_oralexam_pluginfile($course, $cm, $context, $filearea, $args, $for
     send_stored_file($file, null, 0, $forcedownload, $options);
     return true;
 }
+
+
+/**
+ * Add the concurrent-session alert switch to quiz settings (default: enabled).
+ */
+function quiz_oralexam_coursemodule_standard_elements($formwrapper, $mform) {
+    if ($formwrapper->get_current()->modulename !== 'quiz') {
+        return;
+    }
+    $mform->addElement('header', 'oralexampulseheader', get_string('pulseheader', 'quiz_oralexam'));
+    $mform->addElement('selectyesno', 'oralexampulseenabled', get_string('pulsequizenabled', 'quiz_oralexam'));
+    $mform->setDefault('oralexampulseenabled', 1);
+    $mform->addHelpButton('oralexampulseenabled', 'pulsequizenabled', 'quiz_oralexam');
+}
+
+function quiz_oralexam_coursemodule_definition_after_data($formwrapper, $mform) {
+    global $DB;
+    $current = $formwrapper->get_current();
+    if ($current->modulename !== 'quiz' || empty($current->instance)) {
+        return;
+    }
+    if (!$DB->get_manager()->table_exists('quiz_oralexam_pulsequiz')) {
+        return;
+    }
+    $row = $DB->get_record('quiz_oralexam_pulsequiz', ['quizid' => $current->instance]);
+    if ($row && $mform->elementExists('oralexampulseenabled')) {
+        $mform->setDefault('oralexampulseenabled', !empty($row->enabled) ? 1 : 0);
+    }
+}
+
+function quiz_oralexam_coursemodule_edit_post_actions($moduleinfo, $course) {
+    if (($moduleinfo->modulename ?? '') === 'quiz' && isset($moduleinfo->oralexampulseenabled)
+            && !empty($moduleinfo->instance)) {
+        \quiz_oralexam\pulse::set_enabled_for_quiz((int)$moduleinfo->instance,
+            !empty($moduleinfo->oralexampulseenabled));
+    }
+    return $moduleinfo;
+}

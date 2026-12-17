@@ -53,6 +53,15 @@ class provider implements
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_files('quiz_oralexam', 'audio_recordings');
+        $collection->add_database_table('quiz_oralexam_pulse', [
+            'userid' => 'privacy:metadata:pulse',
+            'quizid' => 'privacy:metadata:pulse',
+            'attemptid' => 'privacy:metadata:pulse',
+            'ip' => 'privacy:metadata:pulse',
+            'sessionhash' => 'privacy:metadata:pulse',
+            'firstseen' => 'privacy:metadata:pulse',
+            'lastseen' => 'privacy:metadata:pulse',
+        ], 'privacy:metadata:pulse');
         $collection->link_subsystem('core_files', 'privacy:metadata:core_files');
         return $collection;
     }

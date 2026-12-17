@@ -5,7 +5,7 @@
 [![PHP Version](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3-blue.svg?style=flat-square)](https://php.net)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB-purple.svg?style=flat-square)](https://docs.moodle.org)
 [![License](https://img.shields.io/badge/License-GPL%20v3-green.svg?style=flat-square)](http://www.gnu.org/copyleft/gpl.html)
-[![Version](https://img.shields.io/badge/Version-v1.6.0-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
+[![Version](https://img.shields.io/badge/Version-v1.7.0-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
 
 A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Practical Examinations (OSCE, Oral Defenses, and Technical Workshop assessments)**. It allows examiners and instructors to directly assess and grade students question-by-question live on behalf of the student without requiring student self-submission, while linking each question directly to its competency from `qbank_comp_ext`.
 
@@ -15,6 +15,7 @@ A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Pr
 
 - **🎯 Examiner Live Scoring Station:** Evaluate candidates in real-time question-by-question during oral exams, lab demonstrations, or OSCE assessments.
 - **🏷️ Prominent Header Competency Badges:** Live competency pill integrated directly into each question card header with dedicated color themes, icons, and localized Arabic/English competency names (Operation, Troubleshooting, Testing & Inspection, Safety).
+- **💓 Concurrent-Session Alerts (Exam Pulse, new in v1.7.0):** Declared feature. The quiz attempt page sends a small heartbeat every 15 seconds; a session is live if its last pulse is within 90 seconds. If the same attempt is alive from two different IP addresses at once, trainers see an alert on the concurrent-session alerts page (`/mod/quiz/report/oralexam/pulsealerts.php?id=<cmid>`). Alert only — it never blocks, stops, or ejects a student, and a network switch is not flagged. Per-quiz switch in Quiz settings under "Concurrent-session alerts", **enabled by default**; site-wide settings (master switch, interval, live window, retention) under Site administration. Recorded data stays on the Moodle server: user, quiz, attempt, IP address, session fingerprint, first/last pulse times; deleted after 30 days by default via a scheduled task.
 - **🎛️ Dynamic Multi-Model Auto-Discovery & Filtering:** Automatically discovers exam models (Model A, B, C, D, E, etc.) directly from question bank tags or markup without manual configuration. Exams with 3 models show 3 buttons; exams with 4 or 5 models dynamically show 4 or 5 buttons; exams without models cleanly hide the filter bar completely.
 - **🎙️ Live In-Browser Voice Recording:** Record student verbal responses live question-by-question using lightweight, crystal-clear Opus audio compression with instant preview and Moodle File API secure storage.
 - **🔄 Multi-Attempt Navigation & Retakes:** Seamless attempt switcher tabs to browse and review past attempts, hear their audio answers, or start a dedicated new attempt (Retake).
