@@ -12,6 +12,10 @@
     <FIELD NAME="firstseen" TYPE="int" LENGTH="10" NOTNULL="true"/>
     <FIELD NAME="lastseen" TYPE="int" LENGTH="10" NOTNULL="true"/>
     <FIELD NAME="pulses" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1"/>
+    <FIELD NAME="deviceid" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT=""/>
+    <FIELD NAME="devicelabel" TYPE="char" LENGTH="120" NOTNULL="true" DEFAULT=""/>
+    <FIELD NAME="leaves" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+    <FIELD NAME="lastleave" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
    </FIELDS>
    <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
    <INDEXES>

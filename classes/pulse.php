@@ -113,9 +113,26 @@ class pulse {
      */
     public static function analyse(array $sessions, int $now): array {
         $liveips = [];
+        $deviceids = [];
+        $devicelabels = [];
+        $leaves = 0;
+        $lastleave = 0;
         foreach ($sessions as $s) {
             if ($now - (int)$s['lastseen'] <= self::livewindow()) {
                 $liveips[$s['ip']] = true;
+            }
+            $did = trim((string)($s['deviceid'] ?? ''));
+            if ($did !== '') {
+                $deviceids[$did] = true;
+            }
+            $dlabel = trim((string)($s['devicelabel'] ?? ''));
+            if ($dlabel !== '') {
+                $devicelabels[$dlabel] = true;
+            }
+            $leaves += (int)($s['leaves'] ?? 0);
+            $ll = (int)($s['lastleave'] ?? 0);
+            if ($ll > $lastleave) {
+                $lastleave = $ll;
             }
         }
         $ever = false;
@@ -140,6 +157,11 @@ class pulse {
             'liveips' => array_keys($liveips),
             'concurrent' => count($liveips) >= 2,
             'everconcurrent' => $ever,
+            'devices' => count($deviceids),
+            'devicelabels' => array_keys($devicelabels),
+            'multidevice' => count($deviceids) >= 2,
+            'leaves' => $leaves,
+            'lastleave' => $lastleave,
         ];
     }
 

@@ -43,12 +43,28 @@ if (!\quiz_oralexam\pulse::enabled_for_quiz((int)$attempt->quiz)) {
 
 $now = time();
 $ip = getremoteaddr();
+$deviceid = substr(optional_param('deviceid', '', PARAM_ALPHANUMEXT), 0, 64);
+$devicelabel = substr(trim(optional_param('devicelabel', '', PARAM_TEXT)), 0, 120);
+$event = optional_param('event', 'beat', PARAM_ALPHA);
+$isleave = ($event === 'leave');
+
 $hash = hash('sha256', session_id() . '|' . $attemptid);
 $row = $DB->get_record('quiz_oralexam_pulse', ['attemptid' => $attemptid, 'sessionhash' => $hash]);
 if ($row) {
     $row->ip = $ip;
     $row->lastseen = $now;
-    $row->pulses++;
+    if ($deviceid !== '') {
+        $row->deviceid = $deviceid;
+    }
+    if ($devicelabel !== '') {
+        $row->devicelabel = $devicelabel;
+    }
+    if ($isleave) {
+        $row->leaves = (int)($row->leaves ?? 0) + 1;
+        $row->lastleave = $now;
+    } else {
+        $row->pulses++;
+    }
     $DB->update_record('quiz_oralexam_pulse', $row);
 } else {
     $DB->insert_record('quiz_oralexam_pulse', (object)[
@@ -59,7 +75,11 @@ if ($row) {
         'ip' => $ip,
         'firstseen' => $now,
         'lastseen' => $now,
-        'pulses' => 1,
+        'pulses' => $isleave ? 0 : 1,
+        'deviceid' => $deviceid,
+        'devicelabel' => $devicelabel,
+        'leaves' => $isleave ? 1 : 0,
+        'lastleave' => $isleave ? $now : 0,
     ]);
 }
 

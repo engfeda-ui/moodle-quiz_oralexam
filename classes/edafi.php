@@ -80,7 +80,7 @@ class edafi {
                 return false;
             }
             $analysis = pulse::analyse(array_map(fn($s) => (array)$s, array_values($sessions)), $now);
-            if (empty($analysis['concurrent'])) {
+            if (empty($analysis['concurrent']) && empty($analysis['multidevice'])) {
                 return false;
             }
             // Fast throttle check before doing any extra queries.
@@ -98,7 +98,20 @@ class edafi {
                 return false;
             }
             $user = $DB->get_record('user', ['id' => $attempt->userid], '*', IGNORE_MISSING);
-            $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, name', IGNORE_MISSING);
+            $quiz = $DB->get_record('quiz', ['id' => $attempt->quiz], 'id, name, course', IGNORE_MISSING);
+            $course = $quiz ? $DB->get_record('course', ['id' => $quiz->course], 'id, fullname, shortname', IGNORE_MISSING) : null;
+            $cohort = '';
+            if ($course && $user && function_exists('groups_get_user_groups') && function_exists('groups_get_all_groups')) {
+                $usergroups = groups_get_user_groups($course->id, $user->id);
+                $allgroups = groups_get_all_groups($course->id);
+                $gnames = [];
+                foreach ($usergroups[0] ?? [] as $gid) {
+                    if (isset($allgroups[$gid])) {
+                        $gnames[] = $allgroups[$gid]->name;
+                    }
+                }
+                $cohort = implode(', ', $gnames);
+            }
             $livewindow = pulse::livewindow();
             $livesessions = 0;
             foreach ($sessions as $s) {
@@ -112,9 +125,16 @@ class edafi {
                 'student' => $user ? fullname($user) : '',
                 'email' => $user ? (string)$user->email : '',
                 'quiz' => $quiz ? (string)$quiz->name : '',
+                'cohort' => $cohort,
+                'course' => $course ? (string)$course->fullname : '',
+                'username' => $user ? (string)$user->username : '',
+                'idnumber' => $user ? (string)$user->idnumber : '',
                 'attemptid' => $attemptid,
                 'sessions' => $livesessions,
                 'ips' => $ips,
+                'devices' => (int)($analysis['devices'] ?? 0),
+                'deviceLabels' => array_values($analysis['devicelabels'] ?? []),
+                'leaves' => (int)($analysis['leaves'] ?? 0),
                 'time' => $now,
                 'source' => 'moodle-oralexam-pulse',
             ]);

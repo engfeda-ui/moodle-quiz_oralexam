@@ -59,6 +59,10 @@ class provider implements
             'attemptid' => 'privacy:metadata:pulse',
             'ip' => 'privacy:metadata:pulse',
             'sessionhash' => 'privacy:metadata:pulse',
+            'deviceid' => 'privacy:metadata:pulse',
+            'devicelabel' => 'privacy:metadata:pulse',
+            'leaves' => 'privacy:metadata:pulse',
+            'lastleave' => 'privacy:metadata:pulse',
             'firstseen' => 'privacy:metadata:pulse',
             'lastseen' => 'privacy:metadata:pulse',
         ], 'privacy:metadata:pulse');
@@ -75,6 +79,9 @@ class provider implements
             'attemptid' => 'privacy:metadata:edafi',
             'sessions' => 'privacy:metadata:edafi',
             'ips' => 'privacy:metadata:edafi',
+            'devices' => 'privacy:metadata:edafi',
+            'deviceLabels' => 'privacy:metadata:edafi',
+            'leaves' => 'privacy:metadata:edafi',
             'time' => 'privacy:metadata:edafi',
         ], 'privacy:metadata:edafi');
         $collection->link_subsystem('core_files', 'privacy:metadata:core_files');

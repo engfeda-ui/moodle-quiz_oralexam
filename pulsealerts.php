@@ -52,8 +52,15 @@ $rows = $DB->get_records_sql(
 );
 
 $byattempt = [];
+$uniquestudents = [];
+$uniquedevices = [];
+$totalleaves = 0;
 foreach ($rows as $r) {
     $byattempt[$r->attemptid][] = $r;
+    $uniquestudents[$r->userid] = true;
+    $did = trim((string)($r->deviceid ?? ''));
+    $uniquedevices[$did !== '' ? ('d:' . $did) : ('s:' . $r->sessionhash)] = true;
+    $totalleaves += (int)($r->leaves ?? 0);
 }
 
 $table = new html_table();
@@ -61,32 +68,66 @@ $table->head = [
     get_string('student'),
     get_string('attempt', 'quiz'),
     get_string('pulsesessions', 'quiz_oralexam'),
+    get_string('pulsedevices', 'quiz_oralexam'),
     get_string('pulseips', 'quiz_oralexam'),
+    get_string('pulseleaves', 'quiz_oralexam'),
     get_string('status'),
     get_string('pulselast', 'quiz_oralexam'),
 ];
 
+$multideviceattempts = 0;
 foreach ($byattempt as $attemptid => $sessions) {
     $a = \quiz_oralexam\pulse::analyse(array_map(fn($s) => (array)$s, $sessions), $now);
     $first = $sessions[0];
-    if ($a['concurrent']) {
-        $status = get_string('pulseconcurrent', 'quiz_oralexam');
-    } else if ($a['everconcurrent']) {
-        $status = get_string('pulsewasconcurrent', 'quiz_oralexam');
-    } else {
-        $status = get_string('pulseok', 'quiz_oralexam');
+    if ($a['multidevice']) {
+        $multideviceattempts++;
     }
+    $flags = [];
+    if ($a['concurrent']) {
+        $flags[] = get_string('pulseconcurrent', 'quiz_oralexam');
+    } else if ($a['everconcurrent']) {
+        $flags[] = get_string('pulsewasconcurrent', 'quiz_oralexam');
+    }
+    if ($a['multidevice']) {
+        $flags[] = get_string('pulsemultidevice', 'quiz_oralexam', $a['devices']);
+    }
+    $status = $flags ? implode(' · ', $flags) : get_string('pulseok', 'quiz_oralexam');
+
+    $devlabels = $a['devicelabels'] ? implode(' | ', $a['devicelabels']) : '—';
+    $devcell = $a['devices'] > 0
+        ? ($a['devices'] . ' (' . s($devlabels) . ')')
+        : s($devlabels);
+
+    $leavescell = $a['leaves'] > 0
+        ? ($a['leaves'] . ($a['lastleave'] > 0 ? ' (' . userdate($a['lastleave']) . ')' : ''))
+        : '0';
+
     $table->data[] = [
         fullname($first) . ' (' . $first->email . ')',
         $attemptid,
         count($sessions),
+        $devcell,
         implode(', ', array_unique(array_column($sessions, 'ip'))),
+        $leavescell,
         $status,
         userdate(max(array_column($sessions, 'lastseen'))),
     ];
 }
 
-echo $byattempt
-    ? html_writer::table($table)
-    : html_writer::tag('p', get_string('pulsenoalerts', 'quiz_oralexam'));
+if ($byattempt) {
+    $scount = count($uniquestudents);
+    $dcount = count($uniquedevices);
+    $warn = ($dcount > $scount || $multideviceattempts > 0);
+    $boxclass = $warn ? 'alert alert-warning' : 'alert alert-info';
+    $summary = get_string('pulsesummary', 'quiz_oralexam', (object)[
+        'students' => $scount,
+        'devices' => $dcount,
+        'multidevice' => $multideviceattempts,
+        'leaves' => $totalleaves,
+    ]);
+    echo html_writer::div($summary, $boxclass);
+    echo html_writer::table($table);
+} else {
+    echo html_writer::tag('p', get_string('pulsenoalerts', 'quiz_oralexam'));
+}
 echo $OUTPUT->footer();

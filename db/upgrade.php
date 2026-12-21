@@ -77,5 +77,22 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121701, 'quiz', 'oralexam');
     }
 
+    if ($oldversion < 2026122100) {
+        $table = new xmldb_table('quiz_oralexam_pulse');
+        $fields = [
+            new xmldb_field('deviceid', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL, null, '', 'pulses'),
+            new xmldb_field('devicelabel', XMLDB_TYPE_CHAR, '120', null, XMLDB_NOTNULL, null, '', 'deviceid'),
+            new xmldb_field('leaves', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'devicelabel'),
+            new xmldb_field('lastleave', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'leaves'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026122100, 'quiz', 'oralexam');
+    }
+
     return true;
 }
