@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
-
 /**
  * Serve audio answer files from the quiz_oralexam plugin file area.
  *
@@ -97,6 +95,10 @@ function quiz_oralexam_pluginfile($course, $cm, $context, $filearea, $args, $for
 
 /**
  * Add the concurrent-session alert switch to quiz settings (default: enabled).
+ *
+ * @param moodleform_mod $formwrapper The moodleform wrapper.
+ * @param MoodleQuickForm $mform The form being built.
+ * @return void
  */
 function quiz_oralexam_coursemodule_standard_elements($formwrapper, $mform) {
     if ($formwrapper->get_current()->modulename !== 'quiz') {
@@ -108,6 +110,13 @@ function quiz_oralexam_coursemodule_standard_elements($formwrapper, $mform) {
     $mform->addHelpButton('oralexampulseenabled', 'pulsequizenabled', 'quiz_oralexam');
 }
 
+/**
+ * Populate the saved concurrent-session alert switch value when editing a quiz.
+ *
+ * @param moodleform_mod $formwrapper The moodleform wrapper.
+ * @param MoodleQuickForm $mform The form being built.
+ * @return void
+ */
 function quiz_oralexam_coursemodule_definition_after_data($formwrapper, $mform) {
     global $DB;
     $current = $formwrapper->get_current();
@@ -123,11 +132,23 @@ function quiz_oralexam_coursemodule_definition_after_data($formwrapper, $mform) 
     }
 }
 
+/**
+ * Save the per-quiz concurrent-session alert switch after module edit.
+ *
+ * @param stdClass $moduleinfo Submitted module form data.
+ * @param stdClass $course Course record.
+ * @return stdClass Unmodified module info.
+ */
 function quiz_oralexam_coursemodule_edit_post_actions($moduleinfo, $course) {
-    if (($moduleinfo->modulename ?? '') === 'quiz' && isset($moduleinfo->oralexampulseenabled)
-            && !empty($moduleinfo->instance)) {
-        \quiz_oralexam\pulse::set_enabled_for_quiz((int)$moduleinfo->instance,
-            !empty($moduleinfo->oralexampulseenabled));
+    if (
+        ($moduleinfo->modulename ?? '') === 'quiz' &&
+        isset($moduleinfo->oralexampulseenabled) &&
+        !empty($moduleinfo->instance)
+    ) {
+        \quiz_oralexam\pulse::set_enabled_for_quiz(
+            (int)$moduleinfo->instance,
+            !empty($moduleinfo->oralexampulseenabled)
+        );
     }
     return $moduleinfo;
 }

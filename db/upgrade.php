@@ -1,8 +1,37 @@
 <?php
-defined('MOODLE_INTERNAL') || die();
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Upgrade steps for quiz_oralexam.
+ *
+ * @package    quiz_oralexam
+ * @copyright  2026 Mahmoud Salem
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/**
+ * Execute quiz_oralexam upgrade from the given old version.
+ *
+ * @param int $oldversion Previous plugin version.
+ * @return bool True on success.
+ */
 function xmldb_quiz_oralexam_upgrade($oldversion) {
     global $DB;
     $dbman = $DB->get_manager();
+
     if ($oldversion < 2026121700) {
         $table = new xmldb_table('quiz_oralexam_pulse');
         if (!$dbman->table_exists($table)) {
@@ -20,6 +49,7 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
             $table->add_index('quiz_lastseen', XMLDB_INDEX_NOTUNIQUE, ['quizid', 'lastseen']);
             $dbman->create_table($table);
         }
+
         $table = new xmldb_table('quiz_oralexam_pulsequiz');
         if (!$dbman->table_exists($table)) {
             $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
@@ -29,8 +59,10 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
             $table->add_index('quizid', XMLDB_INDEX_UNIQUE, ['quizid']);
             $dbman->create_table($table);
         }
+
         upgrade_plugin_savepoint(true, 2026121700, 'quiz', 'oralexam');
     }
+
     if ($oldversion < 2026121701) {
         $table = new xmldb_table('quiz_oralexam_pulsealert');
         if (!$dbman->table_exists($table)) {
@@ -41,7 +73,9 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
             $table->add_index('attemptid', XMLDB_INDEX_UNIQUE, ['attemptid']);
             $dbman->create_table($table);
         }
+
         upgrade_plugin_savepoint(true, 2026121701, 'quiz', 'oralexam');
     }
+
     return true;
 }

@@ -38,10 +38,15 @@
 
 namespace quiz_oralexam;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Optional Edafi webhook forwarder for concurrent-session alerts.
+ *
+ * @package    quiz_oralexam
+ * @copyright  2026 Mahmoud Salem
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class edafi {
-    /** Minimum seconds between two alerts for the same attempt. */
+    /** @var int Minimum seconds between two alerts for the same attempt. */
     const THROTTLE = 300;
 
     /**
@@ -60,8 +65,11 @@ class edafi {
                 return false; // Forwarding disabled (the default).
             }
             $parts = parse_url($url);
-            if (!$parts || empty($parts['host'])
-                    || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)) {
+            if (
+                !$parts ||
+                empty($parts['host']) ||
+                !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            ) {
                 return false;
             }
             if (!$DB->get_manager()->table_exists('quiz_oralexam_pulsealert')) {
@@ -80,8 +88,12 @@ class edafi {
             if ($row && $now - (int)$row->lastsent < self::THROTTLE) {
                 return false;
             }
-            $attempt = $DB->get_record('quiz_attempts', ['id' => $attemptid],
-                'id, userid, quiz', IGNORE_MISSING);
+            $attempt = $DB->get_record(
+                'quiz_attempts',
+                ['id' => $attemptid],
+                'id, userid, quiz',
+                IGNORE_MISSING
+            );
             if (!$attempt) {
                 return false;
             }
@@ -125,7 +137,9 @@ class edafi {
                     $DB->update_record('quiz_oralexam_pulsealert', $row);
                 } else {
                     $DB->insert_record('quiz_oralexam_pulsealert', (object)[
-                        'attemptid' => $attemptid, 'lastsent' => $now]);
+                        'attemptid' => $attemptid,
+                        'lastsent' => $now,
+                    ]);
                 }
             } finally {
                 $lock->release();
@@ -146,8 +160,10 @@ class edafi {
             $info = $curl->get_info();
             $code = (int)($info['http_code'] ?? 0);
             if ($curl->get_errno() || $code < 200 || $code >= 300) {
-                debugging('quiz_oralexam: Edafi pulse alert delivery failed (HTTP ' . $code . ')',
-                    DEBUG_DEVELOPER);
+                debugging(
+                    'quiz_oralexam: Edafi pulse alert delivery failed (HTTP ' . $code . ')',
+                    DEBUG_DEVELOPER
+                );
                 return false;
             }
             return true;
