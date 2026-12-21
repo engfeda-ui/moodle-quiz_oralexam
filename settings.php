@@ -53,18 +53,5 @@ if ($hassiteconfig) {
         30,
         PARAM_INT
     ));
-    $settings->add(new admin_setting_configtext(
-        'quiz_oralexam/edafiurl',
-        get_string('edafiurl', 'quiz_oralexam'),
-        get_string('edafiurl_desc', 'quiz_oralexam'),
-        '',
-        PARAM_URL
-    ));
-    $settings->add(new admin_setting_configpasswordunmask(
-        'quiz_oralexam/edafitoken',
-        get_string('edafitoken', 'quiz_oralexam'),
-        get_string('edafitoken_desc', 'quiz_oralexam'),
-        ''
-    ));
     $ADMIN->add('quizsettings', $settings);
 }

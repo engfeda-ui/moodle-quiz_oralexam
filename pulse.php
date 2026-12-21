@@ -83,7 +83,4 @@ if ($row) {
     ]);
 }
 
-// Optional Edafi forwarding: alert only, never blocks or ejects the student,
-// and a delivery failure must never fail the heartbeat itself.
-\quiz_oralexam\edafi::maybe_send_alert($attemptid, $now);
 echo json_encode(['ok' => true]);

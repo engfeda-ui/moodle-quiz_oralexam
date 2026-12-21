@@ -94,5 +94,13 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122100, 'quiz', 'oralexam');
     }
 
+    if ($oldversion < 2026122101) {
+        // Outbound forwarding removed: wipe any stored external URL/token.
+        unset_config('edafiurl', 'quiz_oralexam');
+        unset_config('edafitoken', 'quiz_oralexam');
+
+        upgrade_plugin_savepoint(true, 2026122101, 'quiz', 'oralexam');
+    }
+
     return true;
 }

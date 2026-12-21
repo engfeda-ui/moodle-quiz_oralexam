@@ -25,20 +25,13 @@
 require_once(__DIR__ . '/../../../../config.php');
 
 $id = required_param('id', PARAM_INT);
+$format = optional_param('format', '', PARAM_ALPHA);
 $cm = get_coursemodule_from_id('quiz', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
 
 require_login($course, false, $cm);
 $context = context_module::instance($cm->id);
 require_capability('quiz/oralexam:view', $context);
-
-$PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/mod/quiz/report/oralexam/pulsealerts.php', ['id' => $id]));
-$PAGE->set_title(get_string('pulsealerts', 'quiz_oralexam'));
-
-echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('pulsealerts', 'quiz_oralexam'));
-echo html_writer::tag('p', get_string('pulsealerts_desc', 'quiz_oralexam'));
 
 $now = time();
 $since = $now - 7 * DAYSECS;
@@ -63,6 +56,57 @@ foreach ($rows as $r) {
     $totalleaves += (int)($r->leaves ?? 0);
 }
 
+$attemptsout = [];
+$multideviceattempts = 0;
+foreach ($byattempt as $attemptid => $sessions) {
+    $a = \quiz_oralexam\pulse::analyse(array_map(fn($s) => (array)$s, $sessions), $now);
+    $first = $sessions[0];
+    if ($a['multidevice']) {
+        $multideviceattempts++;
+    }
+    $attemptsout[] = [
+        'attemptid' => (int)$attemptid,
+        'userid' => (int)$first->userid,
+        'fullname' => fullname($first),
+        'email' => (string)$first->email,
+        'sessions' => count($sessions),
+        'devices' => (int)$a['devices'],
+        'devicelabels' => array_values($a['devicelabels']),
+        'multidevice' => (bool)$a['multidevice'],
+        'leaves' => (int)$a['leaves'],
+        'lastleave' => (int)$a['lastleave'],
+        'ips' => array_values(array_unique(array_column($sessions, 'ip'))),
+        'concurrent' => (bool)$a['concurrent'],
+        'everconcurrent' => (bool)$a['everconcurrent'],
+        'lastseen' => (int)max(array_column($sessions, 'lastseen')),
+    ];
+}
+
+if ($format === 'json') {
+    header('Content-Type: application/json');
+    echo json_encode([
+        'ok' => true,
+        'quizid' => (int)$cm->instance,
+        'cmid' => (int)$cm->id,
+        'summary' => [
+            'students' => count($uniquestudents),
+            'devices' => count($uniquedevices),
+            'multidevice' => $multideviceattempts,
+            'leaves' => $totalleaves,
+        ],
+        'attempts' => $attemptsout,
+    ]);
+    exit;
+}
+
+$PAGE->set_context($context);
+$PAGE->set_url(new moodle_url('/mod/quiz/report/oralexam/pulsealerts.php', ['id' => $id]));
+$PAGE->set_title(get_string('pulsealerts', 'quiz_oralexam'));
+
+echo $OUTPUT->header();
+echo $OUTPUT->heading(get_string('pulsealerts', 'quiz_oralexam'));
+echo html_writer::tag('p', get_string('pulsealerts_desc', 'quiz_oralexam'));
+
 $table = new html_table();
 $table->head = [
     get_string('student'),
@@ -75,46 +119,40 @@ $table->head = [
     get_string('pulselast', 'quiz_oralexam'),
 ];
 
-$multideviceattempts = 0;
-foreach ($byattempt as $attemptid => $sessions) {
-    $a = \quiz_oralexam\pulse::analyse(array_map(fn($s) => (array)$s, $sessions), $now);
-    $first = $sessions[0];
-    if ($a['multidevice']) {
-        $multideviceattempts++;
-    }
+foreach ($attemptsout as $item) {
     $flags = [];
-    if ($a['concurrent']) {
+    if ($item['concurrent']) {
         $flags[] = get_string('pulseconcurrent', 'quiz_oralexam');
-    } else if ($a['everconcurrent']) {
+    } else if ($item['everconcurrent']) {
         $flags[] = get_string('pulsewasconcurrent', 'quiz_oralexam');
     }
-    if ($a['multidevice']) {
-        $flags[] = get_string('pulsemultidevice', 'quiz_oralexam', $a['devices']);
+    if ($item['multidevice']) {
+        $flags[] = get_string('pulsemultidevice', 'quiz_oralexam', $item['devices']);
     }
     $status = $flags ? implode(' · ', $flags) : get_string('pulseok', 'quiz_oralexam');
 
-    $devlabels = $a['devicelabels'] ? implode(' | ', $a['devicelabels']) : '—';
-    $devcell = $a['devices'] > 0
-        ? ($a['devices'] . ' (' . s($devlabels) . ')')
+    $devlabels = $item['devicelabels'] ? implode(' | ', $item['devicelabels']) : '—';
+    $devcell = $item['devices'] > 0
+        ? ($item['devices'] . ' (' . s($devlabels) . ')')
         : s($devlabels);
 
-    $leavescell = $a['leaves'] > 0
-        ? ($a['leaves'] . ($a['lastleave'] > 0 ? ' (' . userdate($a['lastleave']) . ')' : ''))
+    $leavescell = $item['leaves'] > 0
+        ? ($item['leaves'] . ($item['lastleave'] > 0 ? ' (' . userdate($item['lastleave']) . ')' : ''))
         : '0';
 
     $table->data[] = [
-        fullname($first) . ' (' . $first->email . ')',
-        $attemptid,
-        count($sessions),
+        $item['fullname'] . ' (' . $item['email'] . ')',
+        $item['attemptid'],
+        $item['sessions'],
         $devcell,
-        implode(', ', array_unique(array_column($sessions, 'ip'))),
+        implode(', ', $item['ips']),
         $leavescell,
         $status,
-        userdate(max(array_column($sessions, 'lastseen'))),
+        userdate($item['lastseen']),
     ];
 }
 
-if ($byattempt) {
+if ($attemptsout) {
     $scount = count($uniquestudents);
     $dcount = count($uniquedevices);
     $warn = ($dcount > $scount || $multideviceattempts > 0);
