@@ -63,45 +63,13 @@ class pulse {
     }
 
     /**
-     * Check whether pulse monitoring is enabled for a quiz (default on).
+     * Check whether pulse monitoring is enabled site-wide (default on).
      *
-     * @param int $quizid Quiz instance ID.
+     * @param int $quizid Quiz instance ID (kept for call-site compatibility).
      * @return bool True if enabled.
      */
     public static function enabled_for_quiz(int $quizid): bool {
-        global $DB;
-        if (get_config('quiz_oralexam', 'pulseenabled') === '0') {
-            return false;
-        }
-        if (!$DB->get_manager()->table_exists('quiz_oralexam_pulsequiz')) {
-            return true;
-        }
-        $row = $DB->get_record('quiz_oralexam_pulsequiz', ['quizid' => $quizid]);
-        return $row ? !empty($row->enabled) : true;
-    }
-
-    /**
-     * Save the per-quiz pulse monitoring setting.
-     *
-     * @param int $quizid Quiz instance ID.
-     * @param bool $enabled Whether pulse monitoring is enabled.
-     * @return void
-     */
-    public static function set_enabled_for_quiz(int $quizid, bool $enabled): void {
-        global $DB;
-        if (!$DB->get_manager()->table_exists('quiz_oralexam_pulsequiz')) {
-            return;
-        }
-        $row = $DB->get_record('quiz_oralexam_pulsequiz', ['quizid' => $quizid]);
-        if ($row) {
-            $row->enabled = $enabled ? 1 : 0;
-            $DB->update_record('quiz_oralexam_pulsequiz', $row);
-        } else {
-            $DB->insert_record('quiz_oralexam_pulsequiz', (object)[
-                'quizid' => $quizid,
-                'enabled' => $enabled ? 1 : 0,
-            ]);
-        }
+        return get_config('quiz_oralexam', 'pulseenabled') !== '0';
     }
 
     /**

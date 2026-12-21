@@ -65,10 +65,6 @@ class provider implements
             'firstseen' => 'privacy:metadata:pulse',
             'lastseen' => 'privacy:metadata:pulse',
         ], 'privacy:metadata:pulse');
-        $collection->add_database_table('quiz_oralexam_pulsealert', [
-            'attemptid' => 'privacy:metadata:pulsealert',
-            'lastsent' => 'privacy:metadata:pulsealert',
-        ], 'privacy:metadata:pulsealert');
         $collection->link_subsystem('core_files', 'privacy:metadata:core_files');
         return $collection;
     }

@@ -5,7 +5,7 @@
 [![PHP Version](https://img.shields.io/badge/PHP-8.1%20%7C%208.2%20%7C%208.3-blue.svg?style=flat-square)](https://php.net)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB-purple.svg?style=flat-square)](https://docs.moodle.org)
 [![License](https://img.shields.io/badge/License-GPL%20v3-green.svg?style=flat-square)](http://www.gnu.org/copyleft/gpl.html)
-[![Version](https://img.shields.io/badge/Version-v1.7.1-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
+[![Version](https://img.shields.io/badge/Version-v1.8.2-blue.svg?style=flat-square)](https://github.com/engfeda-ui/moodle-quiz_oralexam)
 
 A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Practical Examinations (OSCE, Oral Defenses, and Technical Workshop assessments)**. It allows examiners and instructors to directly assess and grade students question-by-question live on behalf of the student without requiring student self-submission, while linking each question directly to its competency from `qbank_comp_ext`.
 
@@ -15,7 +15,7 @@ A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Pr
 
 - **🎯 Examiner Live Scoring Station:** Evaluate candidates in real-time question-by-question during oral exams, lab demonstrations, or OSCE assessments.
 - **🏷️ Prominent Header Competency Badges:** Live competency pill integrated directly into each question card header with dedicated color themes, icons, and localized Arabic/English competency names (Operation, Troubleshooting, Testing & Inspection, Safety).
-- **💓 Concurrent-Session Alerts (Exam Pulse, new in v1.7.0):** Declared feature. The quiz attempt page sends a small heartbeat every 15 seconds; a session is live if its last pulse is within 90 seconds. If the same attempt is alive from two different IP addresses at once, trainers see an alert on the concurrent-session alerts page (`/mod/quiz/report/oralexam/pulsealerts.php?id=<cmid>`). Alert only — it never blocks, stops, or ejects a student, and a network switch is not flagged. Per-quiz switch in Quiz settings under "Concurrent-session alerts", **enabled by default**; site-wide settings (master switch, interval, live window, retention) under Site administration. Recorded data stays on the Moodle server: user, quiz, attempt, IP address, session fingerprint, first/last pulse times; deleted after 30 days by default via a scheduled task. **Optional declared Edafi forwarding (new in v1.7.1, disabled by default):** if a site admin sets the Edafi pulse-alert URL (e.g. `https://edafi.date/api/pulse-alerts`) and token in the plugin settings, one JSON POST is sent to that endpoint with an `Authorization: Bearer <token>` header when concurrent sessions are detected — at most once per attempt every 5 minutes, however often the heartbeat fires. The payload contains only `{student, email, quiz, attemptid, sessions, ips, time, source: "moodle-oralexam-pulse"}` (student name, email, quiz name, attempt id, live session count, live IP addresses, time). Leave the URL or token empty to keep forwarding completely off; the token is stored only in the plugin settings, never in code. Alert only — forwarding never blocks, stops, or ejects a student, and a delivery failure never interrupts the exam.
+- **💓 Local Exam Pulse (Device & Exit Tracking, v1.8.2):** Lightweight heartbeat every 15 seconds stored **strictly on the Moodle server** (zero outbound requests, no external forwarding). Tracks session IP, persistent device fingerprint (`deviceid`), device model (`devicelabel`), and page-leave/exit counts (`leaves`, `lastleave`) for authorized trainers on `/mod/quiz/report/oralexam/pulsealerts.php?id=<cmid>` (HTML and authorized `?format=json`). Site-wide settings under Site administration; per-quiz settings switch removed in v1.8.2. Deleted after 30 days by default via a scheduled task.
 - **🎛️ Dynamic Multi-Model Auto-Discovery & Filtering:** Automatically discovers exam models (Model A, B, C, D, E, etc.) directly from question bank tags or markup without manual configuration. Exams with 3 models show 3 buttons; exams with 4 or 5 models dynamically show 4 or 5 buttons; exams without models cleanly hide the filter bar completely.
 - **🎙️ Live In-Browser Voice Recording:** Record student verbal responses live question-by-question using lightweight, crystal-clear Opus audio compression with instant preview and Moodle File API secure storage.
 - **🔄 Multi-Attempt Navigation & Retakes:** Seamless attempt switcher tabs to browse and review past attempts, hear their audio answers, or start a dedicated new attempt (Retake).
@@ -83,13 +83,14 @@ A specialized Moodle Quiz Report sub-plugin designed for **in-person Oral and Pr
 
 ## 📋 Changelog
 
-### v1.7.1 (2026121701) - 2026-12-17
-- **Optional Declared Edafi Pulse-Alert Forwarding (disabled by default):**
-  - New site settings `edafiurl` and `edafitoken` (password field) under Site administration > Plugins > Quiz reports > Oral exam. Both default to empty, which disables forwarding completely; the token lives only in the plugin settings, never in code.
-  - When the same attempt is live from two different IP addresses at once, one JSON POST is sent to the configured URL (e.g. `https://edafi.date/api/pulse-alerts`) with `Authorization: Bearer <token>` and body `{student, email, quiz, attemptid, sessions, ips, time, source: "moodle-oralexam-pulse"}` — no other data.
-  - Throttled to at most one alert per attempt every 5 minutes (new `quiz_oralexam_pulsealert` table, pruned by the existing cleanup task), so heartbeats never flood Edafi. Redirects are not followed, so the token is never forwarded to another host.
-  - Alert only: forwarding never blocks, stops, or ejects a student, and a delivery failure never interrupts the exam or the heartbeat.
-  - Declared in the privacy provider (external location link) and in the per-quiz pulse help text (English and Arabic).
+### v1.8.2 (2026122102) - 2026-12-21
+- **Local-Only Cleanup:** Removed all external forwarding code, settings, table (`quiz_oralexam_pulsealert`), and privacy links completely. Removed the per-quiz "Concurrent-session alert" switch from quiz settings (controlled solely via the site-wide `pulseenabled` switch). All pulse, device fingerprint, device model, and page-leave records stay strictly inside Moodle.
+
+### v1.8.1 (2026122101) - 2026-12-21
+- Added authorized JSON output (`?format=json`) on `pulsealerts.php` and fixed Privacy API provider interface (`core_userlist_provider`) and removed invalid `add_files()` call.
+
+### v1.8.0 (2026122100) - 2026-12-21
+- Added persistent device fingerprint (`deviceid`), device model detection (`devicelabel`), page-leave/exit tracking (`leaves`, `lastleave`), multi-device flags, and Students-vs-Devices summary.
 
 ### v1.7.0 (2026121700) - 2026-12-17
 - **Concurrent-Session Alerts (Exam Pulse):** Declared heartbeat (every 15 seconds, live window 90 seconds) on the quiz attempt page; the same attempt alive from two different IP addresses at once is flagged for trainers on the concurrent-session alerts page. Alert only — never blocks or ejects a student. Per-quiz switch (enabled by default) plus site-wide settings; pulse data deleted after 30 days by default via a scheduled task.

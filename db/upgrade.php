@@ -102,5 +102,17 @@ function xmldb_quiz_oralexam_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122101, 'quiz', 'oralexam');
     }
 
+    if ($oldversion < 2026122102) {
+        // Remove legacy outbound forwarding table and config completely.
+        $table = new xmldb_table('quiz_oralexam_pulsealert');
+        if ($dbman->table_exists($table)) {
+            $dbman->drop_table($table);
+        }
+        unset_config('edafiurl', 'quiz_oralexam');
+        unset_config('edafitoken', 'quiz_oralexam');
+
+        upgrade_plugin_savepoint(true, 2026122102, 'quiz', 'oralexam');
+    }
+
     return true;
 }
