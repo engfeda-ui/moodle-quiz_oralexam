@@ -44,7 +44,7 @@ use core_privacy\local\request\writer;
 class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\plugin\provider,
-    \core_userlist\provider {
+    \core_privacy\local\request\core_userlist_provider {
     /**
      * Describe stored personal data (examiner audio recordings).
      *
@@ -52,7 +52,6 @@ class provider implements
      * @return collection Updated collection.
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_files('quiz_oralexam', 'audio_recordings');
         $collection->add_database_table('quiz_oralexam_pulse', [
             'userid' => 'privacy:metadata:pulse',
             'quizid' => 'privacy:metadata:pulse',
